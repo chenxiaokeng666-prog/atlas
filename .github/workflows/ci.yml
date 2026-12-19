@@ -163,9 +163,17 @@ jobs:
       - name: Build atlas-compare with system libraries
         run: |
           cmake -S . -B build/compare -G Ninja -DCMAKE_BUILD_TYPE=Release -DATLAS_BUILD_COMPARE=ON                 -DATLAS_BUILD_TESTS=OFF -DATLAS_BUILD_EXAMPLES=OFF
-          cmake --build build/compare --target atlas-compare
+          cmake --build build/compare --target atlas-compare atlas-repro
       - name: Every available implementation must pass verification
         run: ./build/compare/benchmarks/compare/atlas-compare --sizes small --threads 2 --warmup 0 --repetitions 1 --quiet --out compare_smoke
+      - name: Reproducibility benchmark (fails if any Atlas result varies)
+        run: |
+          ./build/compare/benchmarks/compare/atlas-repro --threads 1,2,3,4 --runs 3 --n 1000000 --grid 96 --json repro.json --markdown repro.md
+          cat repro.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: reproducibility-linux
+          path: repro.*
 
   benchmark-smoke:
     name: Benchmark smoke (verifies every workload)

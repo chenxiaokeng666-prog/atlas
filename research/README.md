@@ -15,6 +15,7 @@ This directory holds everything needed to state, run, reproduce and report exper
 | `datasets/` | dataset policy; Atlas currently uses generated inputs only |
 | `results/` | raw results per run: `<UTC timestamp>_<label>/` with config, command, JSON/CSV, report, analysis |
 | `results/superseded/` | runs invalidated by a methodology change, kept for transparency |
+| `reproducibility/` | the Atlas Reproducibility Benchmark (`atlas-repro`): method, results, raw bit patterns |
 | `reports/` | experiment reports, plus templates for reports and technical papers |
 
 ## Reproducing an experiment

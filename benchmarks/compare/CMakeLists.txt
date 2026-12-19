@@ -121,3 +121,29 @@ if(ATLAS_BUILD_TESTS)
             --out ${CMAKE_CURRENT_BINARY_DIR}/smoke_results)
   set_tests_properties(benchmark.compare_smoke PROPERTIES LABELS benchmarks TIMEOUT 900)
 endif()
+
+# atlas-repro: the Atlas Reproducibility Benchmark (bitwise results across
+# thread counts and runs, for Atlas, OpenMP and oneTBB).
+add_executable(atlas-repro main_repro.cpp)
+target_link_libraries(atlas-repro PRIVATE Atlas::atlas)
+atlas_configure_target(atlas-repro)
+target_compile_options(atlas-repro PRIVATE
+  $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wno-error>
+  $<$<CXX_COMPILER_ID:MSVC>:/WX->)
+if(OpenMP_CXX_FOUND)
+  target_link_libraries(atlas-repro PRIVATE OpenMP::OpenMP_CXX)
+endif()
+if(TARGET TBB::tbb)
+  target_link_libraries(atlas-repro PRIVATE TBB::tbb)
+  target_compile_definitions(atlas-repro PRIVATE ATLAS_HAVE_TBB)
+endif()
+if(WIN32 AND TARGET TBB::tbb)
+  add_custom_command(TARGET atlas-repro POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:TBB::tbb> $<TARGET_FILE_DIR:atlas-repro>)
+endif()
+if(ATLAS_BUILD_TESTS)
+  # Atlas's determinism claim is checked on every CI run (exit 1 on failure).
+  add_test(NAME benchmark.repro_smoke
+    COMMAND atlas-repro --threads 1,2,3,4 --runs 2 --n 200000 --grid 48 --cg-iters 40)
+  set_tests_properties(benchmark.repro_smoke PROPERTIES LABELS benchmarks TIMEOUT 300)
+endif()
