@@ -55,6 +55,26 @@ Thread counts 1, 2, 4, 8 and 16; 5 runs each, so 25 runs per row.
 
 Raw bit patterns: [results_laptop.json](results_laptop.json).
 
+## Results: Linux CI runner (ubuntu-24.04, 4 vCPU, GCC, libgomp, system oneTBB)
+
+Thread counts 1, 2, 3 and 4; 3 runs each; 1,000,000 values; 96×96 Poisson grid (CI run 50416775503).
+
+| Workload | Library | Method | Verdict | Distinct results |
+|---|---|---|---|---|
+| sum | Atlas | `runtime::parallel_reduce` | **REPRODUCIBLE** | 1 |
+| sum | OpenMP | `reduction(+)`, static schedule | varies with thread count | 4 |
+| sum | OpenMP | `reduction(+)`, dynamic schedule | varies run to run | 10 |
+| sum | oneTBB | `parallel_reduce` | varies run to run | 7 |
+| sum | oneTBB | `parallel_deterministic_reduce` | **REPRODUCIBLE** | 1 |
+| dot | Atlas | `compute::dot` | **REPRODUCIBLE** | 1 |
+| dot | OpenMP | `reduction(+)`, static schedule | varies with thread count | 4 |
+| dot | oneTBB | `parallel_reduce` | varies run to run | 9 |
+| cg_poisson_96 | Atlas | dot via `parallel_reduce` | **REPRODUCIBLE** | 1 |
+| cg_poisson_96 | OpenMP | dot via `reduction(+)` | varies run to run | 6 |
+| cg_poisson_96 | oneTBB | dot via `parallel_reduce` | varies run to run | 8 |
+
+On Linux, OpenMP with a static schedule was stable within each thread count for `sum` and `dot`, unlike on the Windows laptop. CG still varied between runs. CI repeats this check on every push.
+
 ## What this does and doesn't show
 
 - **oneTBB can be reproducible too.** Its `parallel_deterministic_reduce` gives identical results, but you have to choose it explicitly for each reduction and pass a fixed grain size. In Atlas, determinism is the default for every reduction, and the solvers and graph algorithms are built on it.
