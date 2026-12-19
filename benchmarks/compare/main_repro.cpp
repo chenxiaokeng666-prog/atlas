@@ -204,7 +204,7 @@ std::string to_markdown(const std::vector<Outcome>& out, const std::vector<std::
   for (const auto& o : out) {
     m << "| " << o.workload << " | " << o.library << " | " << o.method << " | ";
     if (!o.built) {
-      m << "not built | – | – |\n";
+      m << "not built | - | - |\n";
       continue;
     }
     char spread[32];
