@@ -1,0 +1,44 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.4"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "atlas-hpc"
+version = "0.2.0"
+description = "Deterministic parallel numerics for Python: bitwise-reproducible reductions, CG/GMRES and graph algorithms on a C++20 work-stealing runtime"
+readme = "python/README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+classifiers = [
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Development Status :: 3 - Alpha",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "scipy"]
+
+[project.urls]
+Homepage = "https://github.com/lokeshyarlagadda473/atlas"
+Documentation = "https://lokeshyarlagadda473.github.io/atlas/"
+
+[tool.scikit-build]
+cmake.source-dir = "python"
+cmake.build-type = "Release"
+wheel.packages = ["python/atlas_hpc"]
+minimum-version = "build-system.requires"
+sdist.exclude = ["build", "website/_site", "benchmarks/results", "research/results"]
+
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-* cp313-*"
+skip = "*-musllinux_* *-win32 *-manylinux_i686 pp*"
+test-extras = ["test"]
+test-command = "pytest {project}/python/tests -q"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "13.3" }
