@@ -82,4 +82,11 @@ struct PageRankResult {
 [[nodiscard]] PageRankResult pagerank(const ExecutionPolicy& policy, const CsrGraph& g,
                                       const PageRankOptions& options = {});
 
+/// Out-degree histogram: result[d] is the number of vertices whose
+/// out-degree is d. The result has max out-degree + 1 entries (empty for a
+/// graph without vertices), and its values sum to the number of vertices.
+/// For an undirected graph (built with symmetrize = true) this is the degree
+/// histogram. O(V).
+[[nodiscard]] std::vector<std::size_t> degree_histogram(const CsrGraph& g);
+
 }  // namespace atlas::graph

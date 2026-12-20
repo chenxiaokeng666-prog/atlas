@@ -222,4 +222,17 @@ PageRankResult pagerank(const ExecutionPolicy& policy, const CsrGraph& g,
   return result;
 }
 
+std::vector<std::size_t> degree_histogram(const CsrGraph& g) {
+  const vertex_t n = g.num_vertices();
+  std::size_t max_degree = 0;
+  for (vertex_t v = 0; v < n; ++v) {
+    max_degree = std::max(max_degree, g.out_degree(v));
+  }
+  std::vector<std::size_t> hist(n == 0 ? 0 : max_degree + 1, 0);
+  for (vertex_t v = 0; v < n; ++v) {
+    ++hist[g.out_degree(v)];
+  }
+  return hist;
+}
+
 }  // namespace atlas::graph

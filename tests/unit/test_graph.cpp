@@ -169,6 +169,30 @@ TEST(Generators, SizesAndDeterminism) {
   EXPECT_THROW((void)make_rmat(0, 1, 1), AtlasError);
 }
 
+TEST(DegreeHistogram, SumsToVertexCount) {
+  EXPECT_TRUE(degree_histogram(CsrGraph{}).empty());
+
+  const CsrGraph star = CsrGraph::from_edge_list(make_star(5), {.symmetrize = true});
+  // Undirected star on 5 vertices: the centre has degree 4, the leaves degree 1.
+  EXPECT_EQ(degree_histogram(star), (std::vector<std::size_t>{0, 4, 0, 0, 1}));
+
+  for (const EdgeList& list : {make_path(7), make_cycle(9), make_grid_2d(4, 3),
+                               make_rmat(8, 16, 5), make_erdos_renyi(50, 200, 3)}) {
+    const CsrGraph g = CsrGraph::from_edge_list(
+        list, {.symmetrize = true, .remove_self_loops = true, .deduplicate = true});
+    const auto hist = degree_histogram(g);
+    EXPECT_EQ(std::accumulate(hist.begin(), hist.end(), std::size_t{0}), g.num_vertices());
+    for (vertex_t v = 0; v < g.num_vertices(); ++v) {
+      ASSERT_LT(g.out_degree(v), hist.size());
+    }
+    std::size_t weighted = 0;
+    for (std::size_t d = 0; d < hist.size(); ++d) {
+      weighted += d * hist[d];
+    }
+    EXPECT_EQ(weighted, g.num_edges());
+  }
+}
+
 TEST(EdgeListIo, RoundTripAndErrors) {
   const EdgeList original = make_erdos_renyi(50, 100, 4);
   std::stringstream buffer;
