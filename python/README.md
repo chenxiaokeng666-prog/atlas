@@ -23,6 +23,10 @@ ah.pagerank(5, edges)
 ah.set_num_threads(8)                     # 0 = all hardware threads
 ```
 
+## Examples
+
+[`examples/atlas_hpc_tour.py`](examples/atlas_hpc_tour.py) compares `ah.sum` with `numpy.sum` on 1-8 threads and prints the bit patterns, solves a `poisson_2d` system with `ah.cg` (optionally plotting the residual history with `--plot out.png`), and runs PageRank on a small edge list.
+
 ## Why bitwise reproducibility?
 
 `numpy.sum` of the same array can give different last bits under different threading or BLAS builds, and OpenMP and oneTBB reductions can change from run to run. That breaks exact regression tests, makes failures hard to replay, and lets results drift between machines. The [Atlas Reproducibility Benchmark](https://github.com/lokeshyarlagadda473/atlas/tree/main/research/reproducibility) measures this.
