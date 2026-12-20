@@ -36,6 +36,7 @@ exclude_docs: |
   api/generated/
 nav:
   - Home: index.md
+  - Glossary: glossary.md
   - Project overview: project_overview.md
   - Getting started:
       - Overview: getting_started/index.md
