@@ -1,6 +1,6 @@
 # 30 proposed contributor issues
 
-These are proposals; **none are opened yet**. The owner reviews each one, then opens it with the labels shown.
+These are proposals. **Ten were opened on 2026-12-20** (issues #8-#17): C-5, G-1, G-3, C-7, D-2, D-1, C-4 and G-5 from this list, plus two new ones (a Python example, #14, and adding Eigen to the reproducibility benchmark, #15). C-1, C-2 and G-4 turned out to be done already. The owner reviews each one, then opens it with the labels shown.
 
 - **GFI** = `good first issue`, suitable for a newcomer.
 - **HW** = `help wanted`, which needs experience or a design discussion.
