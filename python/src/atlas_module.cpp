@@ -160,7 +160,8 @@ nb::dict solve(bool use_gmres, std::size_t rows, std::size_t cols, const In1D<st
   nb::dict d;
   d["x"] = Out1D(x->data(), {x->size()}, owner);
   d["converged"] = rep.converged();
-  d["status"] = std::string(atlas::compute::to_string(rep.status));
+  const auto st = atlas::compute::to_string(rep.status);
+  d["status"] = nb::str(st.data(), st.size());
   d["iterations"] = rep.iterations;
   d["residual_norm"] = rep.residual_norm;
   d["relative_residual"] = rep.relative_residual();
