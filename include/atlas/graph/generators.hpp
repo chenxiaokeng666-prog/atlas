@@ -17,6 +17,10 @@ namespace atlas::graph {
 [[nodiscard]] EdgeList make_cycle(vertex_t n);
 /// Edges (0, i) for i in 1..n-1.
 [[nodiscard]] EdgeList make_star(vertex_t n);
+/// Complete graph on n vertices: every pair (u, v) with u < v, so n(n-1)/2
+/// undirected edges and no self-loops. Build with symmetrize = true for an
+/// undirected graph.
+[[nodiscard]] EdgeList make_complete(vertex_t n);
 /// width x height 4-neighbour grid; vertex id = y * width + x.
 [[nodiscard]] EdgeList make_grid_2d(vertex_t width, vertex_t height);
 /// G(n, m): m edges with endpoints chosen uniformly (self-loops and

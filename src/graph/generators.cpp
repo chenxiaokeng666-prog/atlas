@@ -30,6 +30,18 @@ EdgeList make_star(vertex_t n) {
   return list;
 }
 
+EdgeList make_complete(vertex_t n) {
+  const std::uint64_t count = static_cast<std::uint64_t>(n) * (n > 0 ? n - 1 : 0) / 2;
+  EdgeList list{n, {}};
+  list.edges.reserve(static_cast<std::size_t>(count));
+  for (vertex_t u = 0; u < n; ++u) {
+    for (vertex_t v = u + 1; v < n; ++v) {
+      list.edges.emplace_back(u, v);
+    }
+  }
+  return list;
+}
+
 EdgeList make_grid_2d(vertex_t width, vertex_t height) {
   const std::uint64_t total = static_cast<std::uint64_t>(width) * height;
   require(total < invalid_vertex, ErrorCode::invalid_argument, "make_grid_2d: grid too large");
