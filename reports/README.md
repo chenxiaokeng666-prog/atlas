@@ -14,3 +14,4 @@ Evidence documents behind the v0.1.0 release. Each states its date, machine and 
 | [EXTERNAL_DEVELOPER_READINESS.md](EXTERNAL_DEVELOPER_READINESS.md) | Readiness for outside developers |
 | [TASK_OVERHEAD_LINUX_PERF.md](TASK_OVERHEAD_LINUX_PERF.md) | Linux `perf` profile of task-startup overhead (Dec 2026) |
 | [CHASE_LEV_DEQUES.md](CHASE_LEV_DEQUES.md) | Lock-free deques: fork–join 2–3.5× faster (Dec 2026) |
+| [CONCURRENCY_AUDIT.md](CONCURRENCY_AUDIT.md) | Review of the pool and deques: two hangs fixed, invariants, remaining risks (Dec 2026) |

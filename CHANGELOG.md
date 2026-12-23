@@ -6,6 +6,7 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 
 ### Added
 
+- `atlas_hpc`, a Python package with sparse solvers, graph algorithms and deterministic parallel reductions. It is built from source (`python/README.md`) and is not on PyPI yet.
 - `atlas-repro`, the Atlas Reproducibility Benchmark: checks whether Atlas, OpenMP and oneTBB give bitwise-identical results across thread counts and runs (sum, dot, conjugate gradient). CI fails if any Atlas result varies. See `research/reproducibility/`.
 
 ### Fixed
