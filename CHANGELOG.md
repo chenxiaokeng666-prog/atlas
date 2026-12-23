@@ -8,6 +8,11 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 
 - `atlas-repro`, the Atlas Reproducibility Benchmark: checks whether Atlas, OpenMP and oneTBB give bitwise-identical results across thread counts and runs (sum, dot, conjugate gradient). CI fails if any Atlas result varies. See `research/reproducibility/`.
 
+### Fixed
+
+- `ThreadPool::post` no longer leaves the pool unusable when queueing a task runs out of memory. Previously the pending-task count was not rolled back, so `wait_idle()` and `shutdown()` waited forever, and a task pushed to a worker's own deque leaked its captured state.
+- `TaskGroup::run` no longer makes the group hang when the pool rejects the task, for example after `shutdown()`. The exception still reaches the caller.
+
 ## [0.2.0] — 2026-12-11
 
 ### Added

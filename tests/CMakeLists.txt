@@ -44,6 +44,8 @@ atlas_add_test(atlas_test_memory unit unit/test_memory.cpp)
 atlas_add_test(atlas_test_graph unit unit/test_graph.cpp)
 atlas_add_test(atlas_test_profiling_backend unit unit/test_profiling_backend.cpp)
 atlas_add_test(atlas_test_thread_pool concurrency concurrency/test_thread_pool.cpp)
+atlas_add_test(atlas_test_post_allocation_failure concurrency
+                concurrency/test_post_allocation_failure.cpp)
 atlas_add_test(atlas_test_parallel concurrency concurrency/test_parallel.cpp)
 atlas_add_test(atlas_test_task_graph concurrency concurrency/test_task_graph.cpp)
 atlas_add_test(atlas_test_dense numerical numerical/test_dense.cpp)

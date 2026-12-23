@@ -106,15 +106,16 @@ class ChaseLevDeque {
     }
   }
 
-  /// Owner only.
-  void push(void* item) {
+  /// Owner only. Strong guarantee: growing may throw std::bad_alloc, in which
+  /// case the deque is unchanged and `task` still owns its callable.
+  void push(Task& task) {
     const std::int64_t b = bottom_.load(std::memory_order_relaxed);
     const std::int64_t t = top_.load(std::memory_order_acquire);
     Array* a = array_.load(std::memory_order_relaxed);
     if (b - t > a->capacity - 1) {
       a = grow(a, b, t);
     }
-    a->put(b, item);
+    a->put(b, detail::TaskAccess::release(task));
     bottom_.store(b + 1, std::memory_order_release);
     const auto depth = static_cast<std::uint64_t>(b + 1 - t);
     if (depth > peak_.load(std::memory_order_relaxed)) {
@@ -287,22 +288,34 @@ class ThreadPool::Impl {
     pending_.fetch_add(1, std::memory_order_relaxed);
     submitted_.fetch_add(1, std::memory_order_relaxed);
     queued_.fetch_add(1, std::memory_order_seq_cst);
-    if (options_.scheduler == SchedulerKind::work_stealing) {
-      // Internal submissions go to the submitting worker's own deque.
-      // External submissions are dealt round-robin across worker deques so
-      // that a burst of tasks does not serialize every worker on a single
-      // queue lock (measured: docs/performance/audit.md, finding P-2).
-      // Only the owner may push to a Chase-Lev deque, so external
-      // submissions go to the target worker's locked inbox instead.
-      if (tls_worker_pool == owner_) {
-        workers_[tls_worker_index].deque.push(detail::TaskAccess::release(task));
+    try {
+      if (options_.scheduler == SchedulerKind::work_stealing) {
+        // Internal submissions go to the submitting worker's own deque.
+        // External submissions are dealt round-robin across worker deques so
+        // that a burst of tasks does not serialize every worker on a single
+        // queue lock (measured: docs/performance/audit.md, finding P-2).
+        // Only the owner may push to a Chase-Lev deque, so external
+        // submissions go to the target worker's locked inbox instead.
+        if (tls_worker_pool == owner_) {
+          workers_[tls_worker_index].deque.push(task);
+        } else {
+          const auto target = static_cast<std::size_t>(
+              next_victim_.fetch_add(1, std::memory_order_relaxed) % workers_.size());
+          workers_[target].inbox.push_back(std::move(task));
+        }
       } else {
-        const auto target = static_cast<std::size_t>(
-            next_victim_.fetch_add(1, std::memory_order_relaxed) % workers_.size());
-        workers_[target].inbox.push_back(std::move(task));
+        global_.push_back(std::move(task));
       }
-    } else {
-      global_.push_back(std::move(task));
+    } catch (...) {
+      // Queueing ran out of memory. Undo the accounting, or wait_idle() and
+      // shutdown() would wait forever for a task that was never queued.
+      queued_.fetch_sub(1, std::memory_order_seq_cst);
+      submitted_.fetch_sub(1, std::memory_order_relaxed);
+      finish_pending();
+      if (!internal) {
+        external_posters_.fetch_sub(1, std::memory_order_seq_cst);
+      }
+      throw;
     }
     if (!internal) {
       external_posters_.fetch_sub(1, std::memory_order_seq_cst);
@@ -549,6 +562,11 @@ class ThreadPool::Impl {
       helper_executed_.fetch_add(1, std::memory_order_relaxed);
     }
     tls_executing_pool = previous;
+    finish_pending();
+  }
+
+  /// Removes one task from pending_ and wakes wait_idle() at zero.
+  void finish_pending() {
     if (pending_.fetch_sub(1, std::memory_order_acq_rel) == 1) {
       std::lock_guard<std::mutex> lock(idle_mutex_);
       idle_cv_.notify_all();
