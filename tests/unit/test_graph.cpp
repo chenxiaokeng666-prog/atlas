@@ -175,7 +175,8 @@ TEST(Generators, CompleteGraph) {
   for (const vertex_t n : {vertex_t{0}, vertex_t{1}, vertex_t{2}, vertex_t{5}}) {
     const EdgeList list = make_complete(n);
     EXPECT_EQ(list.num_vertices, n);
-    EXPECT_EQ(list.edges.size(), static_cast<std::size_t>(n) * (n > 0 ? n - 1 : 0) / 2) << "n=" << n;
+    EXPECT_EQ(list.edges.size(), static_cast<std::size_t>(n) * (n > 0 ? n - 1 : 0) / 2)
+        << "n=" << n;
     std::set<std::pair<vertex_t, vertex_t>> seen;
     for (const auto& e : list.edges) {
       EXPECT_NE(e.first, e.second) << "self-loop at " << e.first;
@@ -184,8 +185,7 @@ TEST(Generators, CompleteGraph) {
       EXPECT_TRUE(seen.insert({e.first, e.second}).second) << "duplicate edge";
     }
     if (n >= 1) {
-      const CsrGraph g =
-          CsrGraph::from_edge_list(list, GraphBuildOptions{.symmetrize = true});
+      const CsrGraph g = CsrGraph::from_edge_list(list, GraphBuildOptions{.symmetrize = true});
       const auto labels = connected_components(g);
       ASSERT_EQ(labels.size(), n);
       EXPECT_EQ(std::set<vertex_t>(labels.begin(), labels.end()).size(), 1u) << "n=" << n;
