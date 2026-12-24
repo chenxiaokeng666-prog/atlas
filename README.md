@@ -1,8 +1,22 @@
 # Atlas
 
-**Atlas Open High-Performance Computing Infrastructure** is an open-source C++20 platform providing modular building blocks for parallel execution, memory management, numerical computing, graph processing, and reproducible performance measurement on multicore CPUs.
+**C++20 parallel computing where the answer does not depend on the thread count.**
 
-> **Status: v0.2.0 (pre-1.0).** The CPU runtime, memory, compute, graph, profiling and benchmarking modules are implemented and tested. APIs may change between 0.x minor versions. GPU and distributed execution are **not** implemented yet; see [ROADMAP.md](ROADMAP.md).
+Sum the same 4,000,000 numbers in parallel on 1, 2, 4, 8 and 16 threads, five times each. How many different answers do you get?
+
+| Method | Distinct results in 25 runs |
+|---|---|
+| **Atlas `parallel_reduce`** | **1** |
+| oneTBB `parallel_deterministic_reduce` | 1 |
+| OpenMP `reduction(+)`, static schedule | 10 |
+| OpenMP `reduction(+)`, dynamic schedule | 20 |
+| oneTBB `parallel_reduce` | 20 |
+
+Measured on one Windows laptop with GCC 15. The differences are small (about 1e-13 relative), but they stop you from replaying a failing test exactly. In Atlas, repeatable reductions are the default, and the dot products, Conjugate Gradient, GMRES and PageRank are built on them. The guarantee covers the same binary on the same machine. [Method, raw bit patterns and how to run it yourself](research/reproducibility/README.md).
+
+Around that, Atlas provides a work-stealing thread pool, task graphs, memory pools, sparse and dense linear algebra, graph algorithms and a benchmark harness, all for multicore CPUs.
+
+> **Status: pre-1.0.** The latest release is v0.1.0; `main` contains the upcoming v0.2.0. APIs may change between 0.x minor versions. GPU and distributed execution are **not** implemented; see [ROADMAP.md](ROADMAP.md). Atlas is slower than specialized libraries on dense GEMM and task overhead; see the [performance report](reports/PERFORMANCE_REPORT.md).
 
 ## What is in Atlas
 
@@ -16,8 +30,6 @@
 | **Profiling** (`Atlas::profiling`) | Opt-in region profiler, Chrome/Perfetto trace export, process memory usage, JSON reports |
 | **Backend** (`Atlas::backend`) | Backend interface with a CPU implementation (GPU backends are future work) |
 | **AtlasBench** | Benchmark harness with warm-up, repetitions, percentiles, hardware metadata, CSV/JSON export, report generation and regression comparison |
-
-Every parallel reduction in Atlas is **deterministic**: results are bitwise identical for any number of threads.
 
 ## Quick start
 
