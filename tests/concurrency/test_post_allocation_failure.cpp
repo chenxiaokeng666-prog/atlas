@@ -7,6 +7,7 @@
 // threshold, so that growing a queue fails but small allocations succeed.
 
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdlib>
 #include <memory>
@@ -21,9 +22,11 @@
 namespace {
 constexpr std::size_t never = static_cast<std::size_t>(-1);
 thread_local std::size_t fail_at_or_above = never;
+thread_local int allocations_until_failure = -1;  // -1: do not fail
 
 void* checked_alloc(std::size_t size) {
-  if (size >= fail_at_or_above) {
+  if (size >= fail_at_or_above ||
+      (allocations_until_failure >= 0 && allocations_until_failure-- == 0)) {
     throw std::bad_alloc();
   }
   if (void* p = std::malloc(size == 0 ? 1 : size)) {
@@ -150,4 +153,36 @@ TEST(PostAllocationFailure, ExternalPost) {
     EXPECT_TRUE(threw);
     EXPECT_EQ(token.use_count(), 1);
   }
+}
+
+// Fails each allocation made by TaskGraph::run() in turn. If a later root
+// cannot be launched, roots that already run must still be able to launch their
+// successors. A mistake here is a use-after-free, which AddressSanitizer reports.
+TEST(PostAllocationFailure, TaskGraphLaunch) {
+  bool completed = false;
+  for (int k = 0; k < 200 && !completed; ++k) {
+    ThreadPool pool({.num_threads = 2});
+    std::atomic<int> root{0};
+    std::atomic<int> successor{0};
+    atlas::runtime::TaskGraph graph;
+    const auto first = graph.add_task([&] {
+      // The calling thread may run this node while it waits. Launching the
+      // successor from here must not fail, so stop injecting on this thread.
+      allocations_until_failure = -1;
+      ++root;
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    });
+    graph.add_task([] {});
+    const auto last = graph.add_task([&] { ++successor; });
+    graph.add_dependency(first, last);
+    allocations_until_failure = k;
+    try {
+      graph.run(pool);
+      completed = true;
+    } catch (const std::bad_alloc&) {
+    }
+    allocations_until_failure = -1;
+    EXPECT_EQ(successor.load(), root.load()) << "failed allocation " << k;
+  }
+  EXPECT_TRUE(completed);
 }

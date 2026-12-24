@@ -13,6 +13,8 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 
 - `ThreadPool::post` no longer leaves the pool unusable when queueing a task runs out of memory. Previously the pending-task count was not rolled back, so `wait_idle()` and `shutdown()` waited forever, and a task pushed to a worker's own deque leaked its captured state.
 - `TaskGroup::run` no longer makes the group hang when the pool rejects the task, for example after `shutdown()`. The exception still reaches the caller.
+- `TaskGraph::run` no longer uses freed memory when launching a root node throws while other nodes are running.
+- A thread leaving `TaskGroup::wait()` no longer swallows a wake-up meant for newly queued work, which could leave that work waiting until the next submission.
 
 ## [0.2.0] — 2026-12-11
 

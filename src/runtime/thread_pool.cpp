@@ -446,6 +446,13 @@ class ThreadPool::Impl {
     sleep_cv_.notify_all();
   }
 
+  void pass_on_wakeup() {
+    if (queued_.load(std::memory_order_seq_cst) > 0) {
+      std::lock_guard<std::mutex> lock(sleep_mutex_);
+      sleep_cv_.notify_one();
+    }
+  }
+
   std::optional<std::size_t> current_worker_index() const noexcept {
     if (tls_worker_pool == owner_) {
       return tls_worker_index;
@@ -718,6 +725,9 @@ void ThreadPool::wait_for_work_or_done(const std::atomic<std::size_t>& outstandi
 }
 void ThreadPool::notify_waiters() {
   impl_->notify_waiters();
+}
+void ThreadPool::pass_on_wakeup() {
+  impl_->pass_on_wakeup();
 }
 
 }  // namespace atlas::runtime

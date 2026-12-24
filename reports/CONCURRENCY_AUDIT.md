@@ -20,7 +20,7 @@ After the fix, 372 of 372 tests passed on Windows with GCC (examples and benchma
 | Two thieves never take the same task | Each must advance `top_` from the value it read. Only one compare-and-swap succeeds. |
 | No ABA problem | Indices are 64-bit and `top_` only increases. |
 | Growing the deque is safe while thieves read | The old array is not modified after the copy, and it is kept until the deque is destroyed. |
-| No lost wake-up | A poster increments `queued_` and then reads `sleeping_`. A worker increments `sleeping_` and then checks `queued_`. All are sequentially consistent, so one of them sees the other. |
+| No lost wake-up | A poster increments `queued_` and then reads `sleeping_`. A worker increments `sleeping_` and then checks `queued_`. All are sequentially consistent, so one of them sees the other. A `TaskGroup` waiter can also consume a wake-up and then leave because its group finished; it passes the wake-up on. That case was found by reading the code and has no test that reproduces it. |
 | Shutdown does not miss a task | It waits for posters already inside `post()`, joins the workers, then waits for the pending count to reach zero. |
 
 ## Expected behaviour that can look like a bug
