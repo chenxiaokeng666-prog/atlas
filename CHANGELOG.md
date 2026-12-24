@@ -6,7 +6,15 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 
 ### Added
 
+- `atlas_hpc`, a Python package with sparse solvers, graph algorithms and deterministic parallel reductions. It is built from source (`python/README.md`) and is not on PyPI yet.
 - `atlas-repro`, the Atlas Reproducibility Benchmark: checks whether Atlas, OpenMP and oneTBB give bitwise-identical results across thread counts and runs (sum, dot, conjugate gradient). CI fails if any Atlas result varies. See `research/reproducibility/`.
+
+### Fixed
+
+- `ThreadPool::post` no longer leaves the pool unusable when queueing a task runs out of memory. Previously the pending-task count was not rolled back, so `wait_idle()` and `shutdown()` waited forever, and a task pushed to a worker's own deque leaked its captured state.
+- `TaskGroup::run` no longer makes the group hang when the pool rejects the task, for example after `shutdown()`. The exception still reaches the caller.
+- `TaskGraph::run` no longer uses freed memory when launching a root node throws while other nodes are running.
+- A thread leaving `TaskGroup::wait()` no longer swallows a wake-up meant for newly queued work, which could leave that work waiting until the next submission.
 
 ## [0.2.0] — 2026-12-11
 

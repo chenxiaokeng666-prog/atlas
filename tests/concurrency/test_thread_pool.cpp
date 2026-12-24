@@ -286,3 +286,17 @@ TEST(Cancellation, SourceAndToken) {
   EXPECT_TRUE(t.is_cancelled());
   EXPECT_FALSE(never.is_cancelled());
 }
+
+// Regression: run() counted the task before posting it, so a rejected post
+// left the group waiting forever in its destructor.
+TEST(TaskGroup, RunOnShutDownPoolThrowsAndDoesNotHang) {
+  ThreadPool pool({.num_threads = 2});
+  pool.shutdown();
+  bool ran = false;
+  {
+    TaskGroup group(pool);
+    EXPECT_THROW(group.run([&ran] { ran = true; }), AtlasError);
+    group.wait();
+  }
+  EXPECT_FALSE(ran);
+}

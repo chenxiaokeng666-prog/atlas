@@ -29,6 +29,7 @@ void TaskGroup::wait() {
 
 void TaskGroup::wait_impl(bool rethrow) {
   State& state = *state_;
+  bool slept = false;
   while (state.outstanding.load(std::memory_order_acquire) != 0) {
     // Help: run any queued task of the pool. This keeps nested waits
     // (a pool task waiting on a group) deadlock-free.
@@ -63,6 +64,10 @@ void TaskGroup::wait_impl(bool rethrow) {
     state.waiters.fetch_add(1, std::memory_order_seq_cst);
     pool_->wait_for_work_or_done(state.outstanding);
     state.waiters.fetch_sub(1, std::memory_order_seq_cst);
+    slept = true;
+  }
+  if (slept) {
+    pool_->pass_on_wakeup();
   }
   std::exception_ptr error;
   {
