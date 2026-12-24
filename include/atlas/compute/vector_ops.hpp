@@ -36,6 +36,8 @@ using Vector = memory::aligned_vector<double>;
 /// Returns sum_i x[i] * y[i].                       O(n)
 [[nodiscard]] double dot(const ExecutionPolicy& policy, std::span<const double> x,
                          std::span<const double> y);
+/// L1 norm, sum_i |x[i]|.                           O(n)
+[[nodiscard]] double norm1(const ExecutionPolicy& policy, std::span<const double> x);
 /// Euclidean norm, computed as sqrt(dot(x, x)).     O(n)
 [[nodiscard]] double norm2(const ExecutionPolicy& policy, std::span<const double> x);
 /// max_i |x[i]|                                     O(n)

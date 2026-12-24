@@ -30,6 +30,18 @@ double dot(const ExecutionPolicy& policy, std::span<const double> x, std::span<c
       std::plus<>{});
 }
 
+double norm1(const ExecutionPolicy& policy, std::span<const double> x) {
+  return runtime::parallel_reduce(
+      with_min_grain(policy, min_elementwise_grain), 0, x.size(), 0.0,
+      [&](std::size_t b, std::size_t e, double acc) {
+        for (std::size_t i = b; i < e; ++i) {
+          acc += std::abs(x[i]);
+        }
+        return acc;
+      },
+      std::plus<>{});
+}
+
 double norm2(const ExecutionPolicy& policy, std::span<const double> x) {
   return std::sqrt(dot(policy, x, x));
 }

@@ -12,6 +12,7 @@ using runtime::ThreadPool;
 TEST(VectorOps, KnownValues) {
   const Vector x{1, 2, 3}, y{4, 5, 6};
   EXPECT_DOUBLE_EQ(dot(seq, x, y), 32.0);
+  EXPECT_DOUBLE_EQ(norm1(seq, Vector{-3, 4, -5}), 12.0);
   EXPECT_DOUBLE_EQ(norm2(seq, Vector{3, 4}), 5.0);
   EXPECT_DOUBLE_EQ(norm_inf(seq, Vector{-7, 2}), 7.0);
   EXPECT_DOUBLE_EQ(sum(seq, x), 6.0);
@@ -98,4 +99,26 @@ TEST(SolveDense, NeedsPivotingAndDetectsSingular) {
   EXPECT_DOUBLE_EQ(x[1], 2.0);
   EXPECT_THROW((void)solve_dense(Matrix::from_rows({{1, 2}, {2, 4}}), std::vector<double>{1, 2}),
                AtlasError);
+}
+
+TEST(VectorOps, Norm1MatchesSerialAndEmpty) {
+  EXPECT_DOUBLE_EQ(norm1(seq, Vector{}), 0.0);
+
+  const Vector x = random_vector(20000, 42);
+  double serial = 0.0;
+  for (double v : x) {
+    serial += std::abs(v);
+  }
+  EXPECT_NEAR(norm1(seq, x), serial, 1e-11 * serial);
+}
+
+TEST(VectorOps, Norm1BitwiseIdenticalAcrossThreadCounts) {
+  const Vector x = random_vector(123457, 7);
+  const double baseline = norm1(seq, x);
+  for (std::size_t threads : {1u, 2u, 3u, 4u}) {
+    ThreadPool pool({.num_threads = threads});
+    const ExecutionPolicy par(pool);
+    EXPECT_EQ(norm1(par, x), baseline) << "threads=" << threads;
+    EXPECT_DOUBLE_EQ(norm1(par, Vector{}), 0.0) << "threads=" << threads;
+  }
 }

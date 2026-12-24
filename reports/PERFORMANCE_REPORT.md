@@ -1,5 +1,7 @@
 # Atlas performance report (comparison phase)
 
+> **Scope:** these measurements are for Atlas 0.1.0, which used locked deques. For the lock-free deques in 0.2.0, see [CHASE_LEV_DEQUES.md](CHASE_LEV_DEQUES.md).
+
 Status: **measured on one machine, once.** Everything below is read from the stored raw samples in
 `benchmarks/results/20261123T204221Z_comparison/` (`results.json` holds every sample; `report.md` and
 `comparison.csv` are generated from it by `scripts/benchmark/compare_report.py`). Nothing here was estimated,

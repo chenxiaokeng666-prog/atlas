@@ -36,6 +36,7 @@ exclude_docs: |
   api/generated/
 nav:
   - Home: index.md
+  - Glossary: glossary.md
   - Project overview: project_overview.md
   - Getting started:
       - Overview: getting_started/index.md
@@ -44,6 +45,7 @@ nav:
       - Installation: installation/index.md
       - Your first program: getting_started/first_program.md
       - Troubleshooting: troubleshooting.md
+      - Reproducibility: reproducibility.md
       - Known limitations and reproducibility: known_limitations.md
       - Thread-safety guide: guides/thread_safety.md
       - Roadmap: roadmap.md
