@@ -25,8 +25,8 @@ int main(int argc, char** argv) {
   const Vector b(a.rows(), 1.0);
   Vector x(a.rows(), 0.0);
 
-  const auto report = conjugate_gradient(
-      par, CsrOperator(a), b, x, {.relative_tolerance = 1e-10, .record_history = true});
+  const auto report = conjugate_gradient(par, CsrOperator(a), b, x,
+                                         {.relative_tolerance = 1e-10, .record_history = true});
   if (!report.converged() || report.history.empty()) {
     std::cerr << "CG did not converge or recorded no residual history\n";
     return 1;
