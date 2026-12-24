@@ -20,7 +20,7 @@ double d2 = atlas::compute::dot(seq, x, y);      // d1 == d2, bitwise
 
 ## What Atlas is not (yet)
 
-Atlas v0.1.0 runs on CPUs only. It has no GPU backend, no distributed execution, no NUMA placement and no tuned BLAS. Its kernels are straightforward, readable implementations. They have not been compared against established libraries such as Eigen, oneTBB, Kokkos or MKL.
+Atlas v0.2.0 runs on CPUs only. It has no GPU backend, no distributed execution, no NUMA placement and no tuned BLAS. Its kernels are straightforward, readable implementations. They have not been compared against established libraries such as Eigen, oneTBB, Kokkos or MKL.
 
 ## Next steps
 

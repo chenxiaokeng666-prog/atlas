@@ -1,6 +1,6 @@
 {
   "name": "atlas-hpc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "C++20 parallel-computing library: work-stealing thread pool, parallel loops and deterministic reductions, task graphs, memory pools, sparse solvers (CG, GMRES) and graph algorithms.",
   "homepage": "https://github.com/lokeshyarlagadda473/atlas",
   "documentation": "https://lokeshyarlagadda473.github.io/atlas/",

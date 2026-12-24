@@ -3,7 +3,7 @@
 Atlas is an open-source C++20 platform for parallel execution, memory management, numerical computing, graph processing and reproducible performance measurement on multicore CPUs.
 
 !!! note "Release status"
-    This documentation describes **Atlas v0.1.0**, the first release. Everything documented here is implemented and covered by tests. Planned features are marked as such and listed in `ROADMAP.md` in the repository root.
+    This documentation describes **Atlas v0.2.0**. Everything documented here is implemented and covered by tests. Planned features are marked as such and listed in `ROADMAP.md` in the repository root.
 
 ## Where to start
 
@@ -16,6 +16,7 @@ Atlas is an open-source C++20 platform for parallel execution, memory management
 | Analyse graphs | [Graph tutorial](tutorials/graph.md) |
 | Measure performance reproducibly | [Benchmarking tutorial](tutorials/benchmarking.md) |
 | Understand the design | [Architecture overview](architecture/overview.md) |
+| Look up a term | [Glossary](glossary.md) |
 | Contribute | [Developer guide](contributing/index.md) |
 
 ## Modules

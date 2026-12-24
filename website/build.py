@@ -197,7 +197,7 @@ ctest --preset release</code></pre>
 </div>
 
 <h2>Project status</h2>
-<div class="note"><strong>Early and CPU-only.</strong> Atlas v0.1.0 has been built and tested on Windows with GCC 14. Linux, macOS and MSVC builds are configured in CI but had not been run at release-candidate time. There is no GPU or distributed backend yet. See the <a href="roadmap.html">roadmap</a>.</div>
+<div class="note"><strong>Early and CPU-only.</strong> Atlas is pre-1.0. It is built and tested on Linux, macOS and Windows in CI. There is no GPU or distributed backend yet. See the <a href="roadmap.html">roadmap</a>.</div>
 """
 
 

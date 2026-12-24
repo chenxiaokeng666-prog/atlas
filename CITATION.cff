@@ -3,7 +3,7 @@ message: "If you use Atlas in your research, please cite it as below."
 title: "Atlas: Open High-Performance Computing Infrastructure"
 type: software
 version: 0.2.0
-date-released: 2026-12-11
+date-released: 2026-12-23
 license: Apache-2.0
 authors:
   - given-names: "Lokesh"
