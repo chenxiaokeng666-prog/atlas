@@ -68,10 +68,17 @@ class TaskGroup {
   template <class F>
   void run(F&& f) {
     state_->outstanding.fetch_add(1, std::memory_order_relaxed);
-    pool_->post(Task([state = state_, fn = std::forward<F>(f)]() mutable {
-      execute(*state, fn);
-      finish(*state);
-    }));
+    try {
+      pool_->post(Task([state = state_, fn = std::forward<F>(f)]() mutable {
+        execute(*state, fn);
+        finish(*state);
+      }));
+    } catch (...) {
+      // The task was never queued (pool shut down, or out of memory): undo
+      // the count, or wait() and the destructor would never return.
+      finish(*state_);
+      throw;
+    }
   }
 
   void wait();

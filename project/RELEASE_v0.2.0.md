@@ -11,7 +11,7 @@ This file tracks `docs/contributing/release.md` for v0.2.0. Prepared 2026-12-11.
 | 2a | Long stress run | Done | `stress` workflow green on 5f68b45 (includes the new exactly-once deque test, under TSan and ASan) |
 | 2b | Security review re-read; Actions pinned by SHA | Unchanged since v0.1.0; Actions still SHA-pinned | `reports/SECURITY_REVIEW.md` |
 | 2c | Secrets, e-mail and absolute-path scan | Done; two absolute local paths removed in this commit | `git ls-files` grep |
-| 3 | CHANGELOG section | Done | `## [0.2.0] — 2026-12-11` |
+| 3 | CHANGELOG section | Done | `## [0.2.0]`, dated on release day |
 | 4 | Version bump | Done | `CMakeLists.txt`, `CITATION.cff`, Doxyfile, `website/site.json` |
 | 5 | Release notes | Done | `docs/release_notes/v0.2.0.md` |
 | 6 | `check_version.py v0.2.0` | Pass | "version 0.2.0: consistent" |

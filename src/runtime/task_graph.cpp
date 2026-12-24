@@ -84,8 +84,10 @@ GraphRunReport TaskGraph::run(ThreadPool& pool) const {
   }
 
   const auto t0 = std::chrono::steady_clock::now();
-  TaskGroup group(pool);
+  // Declared before the group so that it is destroyed after it: if launching a
+  // root throws, ~TaskGroup waits for nodes that still call launch().
   std::function<void(NodeId)> launch;
+  TaskGroup group(pool);
   launch = [&](NodeId id) {
     group.run([&, id] {
       NodeTiming& timing = report.nodes[id];

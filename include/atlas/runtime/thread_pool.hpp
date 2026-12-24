@@ -155,6 +155,10 @@ class ThreadPool {
   void wait_for_work_or_done(const std::atomic<std::size_t>& outstanding);
   /// Wakes all threads blocked in the pool's sleep channel.
   void notify_waiters();
+  /// Wakes one sleeper if work is queued. A waiter that slept calls this when
+  /// it leaves without looking for work, because it may have consumed the
+  /// wake-up meant for that work.
+  void pass_on_wakeup();
 
   class Impl;
   std::unique_ptr<Impl> impl_;
