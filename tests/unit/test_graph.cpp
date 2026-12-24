@@ -1,6 +1,8 @@
 #include <cmath>
 #include <numeric>
+#include <set>
 #include <sstream>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -190,6 +192,31 @@ TEST(DegreeHistogram, SumsToVertexCount) {
       weighted += d * hist[d];
     }
     EXPECT_EQ(weighted, g.num_edges());
+  }
+}
+
+TEST(Generators, CompleteGraph) {
+  for (const vertex_t n : {vertex_t{0}, vertex_t{1}, vertex_t{2}, vertex_t{5}}) {
+    const EdgeList list = make_complete(n);
+    EXPECT_EQ(list.num_vertices, n);
+    EXPECT_EQ(list.edges.size(), static_cast<std::size_t>(n) * (n > 0 ? n - 1 : 0) / 2) << "n=" << n;
+    std::set<std::pair<vertex_t, vertex_t>> seen;
+    for (const auto& e : list.edges) {
+      EXPECT_NE(e.first, e.second) << "self-loop at " << e.first;
+      EXPECT_LT(e.first, e.second);
+      EXPECT_LT(e.second, n);
+      EXPECT_TRUE(seen.insert({e.first, e.second}).second) << "duplicate edge";
+    }
+    if (n >= 1) {
+      const CsrGraph g =
+          CsrGraph::from_edge_list(list, GraphBuildOptions{.symmetrize = true});
+      const auto labels = connected_components(g);
+      ASSERT_EQ(labels.size(), n);
+      EXPECT_EQ(std::set<vertex_t>(labels.begin(), labels.end()).size(), 1u) << "n=" << n;
+      for (vertex_t v = 0; v < n; ++v) {
+        EXPECT_EQ(g.out_degree(v), n - 1) << "n=" << n << " v=" << v;
+      }
+    }
   }
 }
 
