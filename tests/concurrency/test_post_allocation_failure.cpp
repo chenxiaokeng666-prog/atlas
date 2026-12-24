@@ -46,6 +46,20 @@ void* operator new(std::size_t size) {
 void* operator new[](std::size_t size) {
   return checked_alloc(size);
 }
+// The nothrow forms are replaced too, because the C++ library may pair them with
+// the plain operator delete. AddressSanitizer reports a mismatch otherwise.
+void* operator new(std::size_t size, const std::nothrow_t&) noexcept {
+  return size >= fail_at_or_above ? nullptr : std::malloc(size == 0 ? 1 : size);
+}
+void* operator new[](std::size_t size, const std::nothrow_t&) noexcept {
+  return size >= fail_at_or_above ? nullptr : std::malloc(size == 0 ? 1 : size);
+}
+void operator delete(void* p, const std::nothrow_t&) noexcept {
+  std::free(p);
+}
+void operator delete[](void* p, const std::nothrow_t&) noexcept {
+  std::free(p);
+}
 void operator delete(void* p) noexcept {
   std::free(p);
 }
