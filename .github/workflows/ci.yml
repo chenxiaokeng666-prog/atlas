@@ -145,7 +145,7 @@ jobs:
       - name: Build examples/consumer against the vcpkg package
         shell: bash
         run: |
-          cmake -S examples/consumer -B build/vc -DCMAKE_BUILD_TYPE=Release -DATLAS_REQUIRED_VERSION=0.1 "-DCMAKE_TOOLCHAIN_FILE=${VCPKG_INSTALLATION_ROOT}/scripts/buildsystems/vcpkg.cmake"
+          cmake -S examples/consumer -B build/vc -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=${VCPKG_INSTALLATION_ROOT}/scripts/buildsystems/vcpkg.cmake"
           cmake --build build/vc --config Release
       - name: Run
         shell: bash

@@ -1,6 +1,6 @@
 """Conan 2 recipe for Atlas (draft, not submitted to ConanCenter).
 
-From the repository root:  conan create packaging/conan --version 0.1.0
+From the repository root:  conan create packaging/conan --version 0.2.0
 """
 
 from conan import ConanFile
