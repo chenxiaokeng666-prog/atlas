@@ -16,7 +16,7 @@ Measured on one Windows laptop with GCC 15. The differences are small (about 1e-
 
 Around that, Atlas provides a work-stealing thread pool, task graphs, memory pools, sparse and dense linear algebra, graph algorithms and a benchmark harness, all for multicore CPUs.
 
-> **Status: pre-1.0.** The latest release is v0.1.0; `main` contains the upcoming v0.2.0. APIs may change between 0.x minor versions. GPU and distributed execution are **not** implemented; see [ROADMAP.md](ROADMAP.md). Atlas is slower than specialized libraries on dense GEMM and task overhead; see the [performance report](reports/PERFORMANCE_REPORT.md).
+> **Status: pre-1.0.** The current release is v0.2.0. APIs may change between 0.x minor versions. GPU and distributed execution are **not** implemented; see [ROADMAP.md](ROADMAP.md). Atlas is slower than specialized libraries on dense GEMM and task overhead; see the [performance report](reports/PERFORMANCE_REPORT.md).
 
 ## What is in Atlas
 
@@ -46,7 +46,7 @@ Use it from your own CMake project without installing anything (FetchContent):
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(atlas GIT_REPOSITORY https://github.com/lokeshyarlagadda473/atlas.git GIT_TAG v0.1.0 GIT_SHALLOW TRUE)
+FetchContent_Declare(atlas GIT_REPOSITORY https://github.com/lokeshyarlagadda473/atlas.git GIT_TAG v0.2.0 GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(atlas)
 target_link_libraries(my_app PRIVATE Atlas::atlas)
 ```
@@ -58,7 +58,7 @@ cmake --install build/release --prefix /path/to/install
 ```
 
 ```cmake
-find_package(Atlas 0.1 REQUIRED)
+find_package(Atlas 0.2 REQUIRED)
 target_link_libraries(my_app PRIVATE Atlas::atlas)   # or Atlas::runtime, Atlas::compute, ...
 ```
 

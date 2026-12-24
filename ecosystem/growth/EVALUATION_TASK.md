@@ -13,7 +13,7 @@ set(CMAKE_CXX_STANDARD 20)
 include(FetchContent)
 FetchContent_Declare(atlas
   GIT_REPOSITORY https://github.com/lokeshyarlagadda473/atlas.git
-  GIT_TAG main)            # or v0.2.0 once released
+  GIT_TAG v0.2.0)
 FetchContent_MakeAvailable(atlas)
 add_executable(eval main.cpp)
 target_link_libraries(eval PRIVATE Atlas::atlas)

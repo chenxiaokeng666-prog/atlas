@@ -4,21 +4,14 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-### Added
+## [0.2.0] — 2026-12-23
 
+### Added
+- Two showcase examples: `dataflow` (a branching task-graph pipeline that writes a Perfetto trace) and `scientific` (sparse solvers checked against an exact solution and across thread counts).
+- `research/university-kit/`: two lab exercises and a benchmark report template. A draft Conan 2 recipe in `packaging/conan/`.
 - `atlas_hpc`, a Python package with sparse solvers, graph algorithms and deterministic parallel reductions. It is built from source (`python/README.md`) and is not on PyPI yet.
 - `atlas-repro`, the Atlas Reproducibility Benchmark: checks whether Atlas, OpenMP and oneTBB give bitwise-identical results across thread counts and runs (sum, dot, conjugate gradient). CI fails if any Atlas result varies. See `research/reproducibility/`.
-
-### Fixed
-
-- `ThreadPool::post` no longer leaves the pool unusable when queueing a task runs out of memory. Previously the pending-task count was not rolled back, so `wait_idle()` and `shutdown()` waited forever, and a task pushed to a worker's own deque leaked its captured state.
-- `TaskGroup::run` no longer makes the group hang when the pool rejects the task, for example after `shutdown()`. The exception still reaches the caller.
-- `TaskGraph::run` no longer uses freed memory when launching a root node throws while other nodes are running.
-- A thread leaving `TaskGroup::wait()` no longer swallows a wake-up meant for newly queued work, which could leave that work waiting until the next submission.
-
-## [0.2.0] — 2026-12-11
-
-### Added
+- `norm1` for vectors, a glossary page and an `atlas_hpc` tour script, from an outside contributor.
 - Lock-free Chase–Lev work-stealing deques for worker-spawned tasks (ADR-0005, superseding ADR-0002). Fork–join is about 2× faster at 4–16 threads on the development laptop and 3.5× faster at 4 threads on a Linux CI runner (`reports/CHASE_LEV_DEQUES.md`).
 - Stress test asserting that every task runs exactly once across deque growth and concurrent steals.
 - On-demand Linux `perf` profiling workflow (`perf-profile.yml`); vcpkg overlay port `ports/atlas-hpc` tested in CI; quickstart, thread-safety guide and public roadmap.
@@ -30,8 +23,14 @@ All notable changes to Atlas are documented here. The format follows [Keep a Cha
 - Tests for previously uncovered failure paths: solver breakdown on non-finite input, GMRES iteration limits, cancellation under every schedule, arena move-assignment.
 
 ### Changed
-- Worker-spawned tasks no longer take a lock: owner push/pop is lock-free. Tasks posted from outside the pool go to a small locked inbox per worker. No public API changes.
+- Worker-spawned tasks no longer take a lock: owner push/pop is lock-free. Tasks posted from outside the pool go to a small locked inbox per worker. Existing public APIs are unchanged.
 - Reports and audits moved from the repository root to `reports/`; planning records to `project/`.
+
+### Fixed
+- `ThreadPool::post` no longer leaves the pool unusable when queueing a task runs out of memory. Previously the pending-task count was not rolled back, so `wait_idle()` and `shutdown()` waited forever, and a task pushed to a worker's own deque leaked its captured state.
+- `TaskGroup::run` no longer makes the group hang when the pool rejects the task, for example after `shutdown()`. The exception still reaches the caller.
+- `TaskGraph::run` no longer uses freed memory when launching a root node throws while other nodes are running.
+- A thread leaving `TaskGroup::wait()` no longer swallows a wake-up meant for newly queued work, which could leave that work waiting until the next submission.
 
 ## [0.1.0] — 2026-11-27
 
